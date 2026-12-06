@@ -1,0 +1,10 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Recognize a text file" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="CBRecognizer" />
+    <module name="ChequeBookRecognizer" />
+    <option name="WORKING_DIRECTORY" value="file://$PROJECT_DIR$" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

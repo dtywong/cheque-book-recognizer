@@ -1,0 +1,7 @@
+/build/
+/out/
+*.class
+/.idea/workspace.xml
+/.idea/shelf/
+.DS_Store
+Thumbs.db

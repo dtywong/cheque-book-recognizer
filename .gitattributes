@@ -1,0 +1,4 @@
+* text=auto
+*.cmd text eol=crlf
+*.pdf binary
+datafiles/** -text whitespace=-blank-at-eol,-blank-at-eof
