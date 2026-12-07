@@ -1,10 +1,22 @@
 # Cheque Book Character Recognizer
 
-A Java console program that reads cheque-book characters drawn with `*` and spaces in plain-text files. It recognizes digits `0–9` and uppercase letters `A–Z`, reconstructs word spaces and line breaks, and marks uncertain characters with `?`.
+Read cheque-book characters drawn with `*` and spaces in plain-text files. The browser and Java versions recognize digits `0–9` and uppercase letters `A–Z`, reconstruct word spaces and line breaks, and mark uncertain characters with `?`.
 
-The recognizer uses static methods and the Java standard library. It loads 36 character templates once per session and processes the files locally. For step-by-step instructions, troubleshooting, and a function reference, see the [PDF user guide](docs/Cheque-Book-Recognizer-User-Guide.pdf).
+## Run in a browser
 
-## Run the program
+Download and extract the repository ZIP or clone the branch. Open [web/index.html](web/index.html) from the extracted folder in a modern browser. Keep the files in `web/` together. The browser version includes the templates, samples, artwork and font, so it works offline.
+
+1. Select **Choose file**, drop a UTF-8 `.txt` grid into the upload area, or try a built-in sample. Analysis starts automatically. The reader handles one file at a time, up to 2 MiB and 2,048 detected characters.
+2. Read the transcription and check any `?` against your original. Open **Character matches** to inspect the best two candidates, their differences and the reason for each decision.
+3. Copy the result or download it as `recognized.txt`. Select **Read another file** to return to the file picker.
+
+The interface supports English, Traditional Chinese and Simplified Chinese. Select light, dark or system appearance in the header. Only the language and appearance preferences are saved in browser storage when available. The browser processes the file locally.
+
+The interface targets [WCAG 2.2 Level AA](https://www.w3.org/TR/WCAG22/). Use Tab and Shift+Tab to navigate, Enter to activate a button and the arrow keys to change a selection. The page offers a skip link, visible focus, keyboard alternatives to dragging, announced errors and results, and text explanations of uncertainty.
+
+## Run the Java console program
+
+The console version uses static methods and the Java standard library. It loads 36 templates once per session. For setup, troubleshooting and a function reference, see the [Java PDF user guide](docs/Cheque-Book-Recognizer-User-Guide.pdf).
 
 Use a Java Development Kit (JDK) with `java` and `javac` available. The project was tested with JDK 8. Keep the `datafiles` folder alongside `CBRecognizer.java`.
 
@@ -81,6 +93,7 @@ These mismatch counts measure differences between grids. Accuracy on unfamiliar 
 
 | Path | Contents |
 | --- | --- |
+| [web](web) | Offline browser interface, translations, packaged templates and Java comparison check |
 | [CBRecognizer.java](CBRecognizer.java) | Interactive prompt, file parsing, segmentation, template matching, and explanations |
 | [Run.cmd](Run.cmd) | Windows launcher |
 | [datafiles/charset](datafiles/charset) | 36 labeled glyph templates |
@@ -89,5 +102,7 @@ These mismatch counts measure differences between grids. Accuracy on unfamiliar 
 | [docs](docs) | PDF user guide |
 
 ## Verification
+
+Run `node web/check-parity.cjs` with Node.js 18 or later and a JDK on your path to compare browser and Java transcriptions across the supplied files. If you edit the original templates or the three embedded samples, run `node web/build-data.cjs` to regenerate `web/data.js` before checking parity.
 
 All 70 supplied files matched their expected transcriptions in one interactive session, including 1,420 recognized characters, nine blank grids, and the expected word spaces and line breaks. The Windows launcher, both exit commands, and recovery after a missing or malformed input were also checked. The bonus total includes repeated samples and individual line fragments.
