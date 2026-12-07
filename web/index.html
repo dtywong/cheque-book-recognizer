@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self' data:">
+  <title>Cheque character reader · ChequeScan</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="preferences.js"></script>
+  <script src="data.js" defer></script>
+  <script src="recognizer.js" defer></script>
+  <script src="messages.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a href="#main" class="skip" data-t="skip">Skip to reader</a>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M3 12h18"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="system" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2.5"/><path d="M12 17v4m-5 0h10"/></symbol>
+    <symbol id="light" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19m0-14-1.5 1.5m-11 11L5 19"/></symbol>
+    <symbol id="dark" viewBox="0 0 24 24"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="file-icon" viewBox="0 0 24 24"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2ZM13 2v6h6M8 12h7m-7 4h5"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="m12 2 8 3v6c0 5-4 9-8 11-4-2-8-6-8-11V5Z"/><path d="m8 12 2.5 2.5L16 9"/></symbol>
+    <symbol id="scan" viewBox="0 0 24 24"><path d="M3 8V5q0-2 2-2h3m8 0h3q2 0 2 2v3m0 8v3q0 2-2 2h-3m-8 0H5q-2 0-2-2v-3M2 12h20M7 8h10M7 16h7"/></symbol>
+    <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M3 16v4q0 1 2 1h14q2 0 2-1v-4"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap bar">
+      <div class="brand" lang="en"><svg aria-hidden="true" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#5943C7"/><g fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path stroke="white" d="M8 14V9h6m8 0h6v5m0 8v5h-6m-8 0H8v-5"/><path d="M7 18h22" stroke="#93F8D7"/></g></svg>ChequeScan</div>
+      <div class="settings">
+        <label class="setting">
+          <span class="sr" data-t="language">Language</span>
+          <svg class="icon" aria-hidden="true"><use href="#globe"/></svg>
+          <select id="language">
+            <option value="en" lang="en">English</option>
+            <option value="zh-Hant" lang="zh-Hant">繁體中文</option>
+            <option value="zh-Hans" lang="zh-Hans">简体中文</option>
+          </select>
+          <svg class="icon caret" aria-hidden="true"><use href="#down"/></svg>
+        </label>
+        <label class="setting">
+          <span class="sr" data-t="theme">Theme</span>
+          <svg class="icon" aria-hidden="true"><use id="theme-symbol" href="#system"/></svg>
+          <select id="theme">
+            <option value="system" data-t="system">System default</option>
+            <option value="light" data-t="light">Light</option>
+            <option value="dark" data-t="dark">Dark</option>
+          </select>
+          <svg class="icon caret" aria-hidden="true"><use href="#down"/></svg>
+        </label>
+      </div>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="hero">
+      <div class="wrap intro">
+        <div>
+          <h1 data-t="title">Cheque character reader</h1>
+          <p data-t="intro">Upload a text grid to recognize letters and numbers.</p>
+        </div>
+        <img src="cheque.svg" width="400" height="200" alt="">
+      </div>
+    </div>
+    <div class="wrap workspace">
+      <noscript>Enable JavaScript to read files. 請啟用 JavaScript。请启用 JavaScript。</noscript>
+      <div id="status" role="status" class="sr"></div>
+      <div class="card chooser" id="chooser">
+        <section class="drop" id="drop" aria-labelledby="drop-title">
+          <svg class="upload-art" aria-hidden="true" viewBox="0 0 92 76">
+            <g stroke="currentColor" stroke-linejoin="round" stroke-width="2">
+              <rect x="19" y="13" width="40" height="51" rx="5" fill="var(--lilac)" transform="rotate(-13 39 38)"/>
+              <path d="M33 6h25l13 13v35a5 5 0 0 1-5 5H33a5 5 0 0 1-5-5V11a5 5 0 0 1 5-5Z" fill="var(--paper)"/>
+              <path d="M57 6v12q0 2 2 2h12M38 26h19M38 33h13" fill="none" stroke-linecap="round"/>
+              <circle cx="62" cy="52" r="16" fill="var(--primary)" stroke="var(--primary)"/>
+              <path d="M62 60V45m-6 6 6-6 6 6" stroke="var(--primary-ink)" fill="none" stroke-linecap="round" stroke-width="2.5"/>
+            </g>
+          </svg>
+          <h2 id="drop-title" data-t="drop">Drop your text file here</h2>
+          <p id="limit" data-t="limit">UTF-8 .txt file · Up to 2 MB</p>
+          <input id="file" type="file" accept=".txt,text/plain" hidden>
+          <button id="browse" class="primary" type="button" aria-describedby="limit">
+            <svg class="icon" aria-hidden="true"><use href="#upload"/></svg><span data-t="browse">Choose file</span>
+          </button>
+          <div role="alert" id="error"></div>
+        </section>
+        <section class="samples" aria-labelledby="samples-title">
+          <h2 id="samples-title" data-t="samples">Try a sample</h2>
+          <div id="samples"></div>
+        </section>
+      </div>
+      <section id="result" class="card" aria-labelledby="result-heading" hidden>
+        <div class="result-head">
+          <div>
+            <h2 id="result-heading" tabindex="-1" data-t="result">Recognized text</h2>
+            <p id="filename"></p>
+          </div>
+          <button type="button" class="primary" id="again"><svg class="icon" aria-hidden="true"><use href="#upload"/></svg><span data-t="again">Choose another file</span></button>
+        </div>
+        <div id="reading"></div>
+        <p id="review" class="notice" hidden></p>
+        <div id="actions">
+          <button type="button" id="copy-result"><svg class="icon" aria-hidden="true"><use href="#copy"/></svg><span data-t="copy">Copy text</span></button>
+          <button type="button" id="save"><svg class="icon" aria-hidden="true"><use href="#download"/></svg><span data-t="save">Download .txt</span></button>
+          <span id="feedback" role="status"></span>
+        </div>
+        <details id="matches">
+          <summary><span data-t="details">Character matches</span><svg class="icon" aria-hidden="true"><use href="#down"/></svg></summary>
+          <p data-t="scoring"></p>
+          <ol id="list"></ol>
+        </details>
+      </section>
+      <p class="privacy"><svg class="icon" aria-hidden="true"><use href="#shield"/></svg><span data-t="privacy">Files are processed on this device and never sent to a server.</span></p>
+      <div class="help">
+        <details>
+          <summary><svg class="icon" aria-hidden="true"><use href="#file-icon"/></svg><span data-t="format">What file format can I use?</span><svg class="icon" aria-hidden="true"><use href="#down"/></svg></summary>
+          <p data-t="formatHelp"></p>
+          <button id="example" type="button"><svg class="icon" aria-hidden="true"><use href="#download"/></svg><span data-t="example">Download a sample file</span></button>
+        </details>
+        <details>
+          <summary><svg class="icon" aria-hidden="true"><use href="#scan"/></svg><span data-t="how">How does recognition work?</span><svg class="icon" aria-hidden="true"><use href="#down"/></svg></summary>
+          <p data-t="howHelp"></p>
+          <p data-t="scoring"></p>
+        </details>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
